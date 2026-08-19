@@ -1,8 +1,10 @@
+import { RestartAltRounded } from '@mui/icons-material'
 import {
+  Box,
+  Button,
   InputAdornment,
   List,
   ListItem,
-  ListItemText,
   MenuItem,
   Select,
   TextField,
@@ -12,46 +14,62 @@ import { forwardRef, useImperativeHandle, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef, Switch, TooltipIcon } from '@/components/base'
-import { useVerge } from '@/hooks/use-verge'
+import { useDefaultVergeConfig, useVerge } from '@/hooks/use-verge'
 import { showNotice } from '@/services/notice-service'
+
+import SettingListItemText from './setting-list-item-text-comp'
 
 export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
   const { t } = useTranslation()
   const { verge, patchVerge } = useVerge()
 
   const [open, setOpen] = useState(false)
-  const [values, setValues] = useState({
-    appLogLevel: 'warn',
-    appLogMaxSize: 8,
-    appLogMaxCount: 12,
-    autoCloseConnection: true,
-    autoCheckUpdate: true,
-    enableBuiltinEnhanced: true,
-    proxyLayoutColumn: 6,
-    enableAutoDelayDetection: false,
-    autoDelayDetectionIntervalMinutes: 5,
-    defaultLatencyTest: '',
-    autoLogClean: 2,
-    defaultLatencyTimeout: 10000,
-  })
+  const [values, setValues] = useState<{
+    appLogLevel?: string
+    appLogMaxSize?: number
+    appLogMaxCount?: number
+    autoCloseConnection?: boolean
+    autoCheckUpdate?: boolean
+    enableBuiltinEnhanced?: boolean
+    proxyLayoutColumn?: number
+    enableAutoDelayDetection?: boolean
+    autoDelayDetectionIntervalMinutes?: number
+    defaultLatencyTest?: string
+    autoLogClean?: number
+    defaultLatencyTimeout?: number
+  }>({})
+  const defaultVerge = useDefaultVergeConfig()
 
   useImperativeHandle(ref, () => ({
     open: () => {
       setOpen(true)
       setValues({
-        appLogLevel: verge?.app_log_level ?? 'warn',
-        appLogMaxSize: verge?.app_log_max_size ?? 128,
-        appLogMaxCount: verge?.app_log_max_count ?? 8,
-        autoCloseConnection: verge?.auto_close_connection ?? true,
-        autoCheckUpdate: verge?.auto_check_update ?? true,
-        enableBuiltinEnhanced: verge?.enable_builtin_enhanced ?? true,
-        proxyLayoutColumn: verge?.proxy_layout_column || 6,
-        enableAutoDelayDetection: verge?.enable_auto_delay_detection ?? false,
+        appLogLevel: verge?.app_log_level ?? defaultVerge?.app_log_level,
+        appLogMaxSize:
+          verge?.app_log_max_size ?? defaultVerge?.app_log_max_size,
+        appLogMaxCount:
+          verge?.app_log_max_count ?? defaultVerge?.app_log_max_count,
+        autoCloseConnection:
+          verge?.auto_close_connection ?? defaultVerge?.auto_close_connection,
+        autoCheckUpdate:
+          verge?.auto_check_update ?? defaultVerge?.auto_check_update,
+        enableBuiltinEnhanced:
+          verge?.enable_builtin_enhanced ??
+          defaultVerge?.enable_builtin_enhanced,
+        proxyLayoutColumn:
+          verge?.proxy_layout_column ?? defaultVerge?.proxy_layout_column,
+        enableAutoDelayDetection:
+          verge?.enable_auto_delay_detection ??
+          defaultVerge?.enable_auto_delay_detection,
         autoDelayDetectionIntervalMinutes:
-          verge?.auto_delay_detection_interval_minutes ?? 5,
-        defaultLatencyTest: verge?.default_latency_test || '',
-        autoLogClean: verge?.auto_log_clean || 0,
-        defaultLatencyTimeout: verge?.default_latency_timeout || 10000,
+          verge?.auto_delay_detection_interval_minutes ??
+          defaultVerge?.auto_delay_detection_interval_minutes,
+        defaultLatencyTest:
+          verge?.default_latency_test ?? defaultVerge?.default_latency_test,
+        autoLogClean: verge?.auto_log_clean ?? defaultVerge?.auto_log_clean,
+        defaultLatencyTimeout:
+          verge?.default_latency_timeout ??
+          defaultVerge?.default_latency_timeout,
       })
     },
     close: () => setOpen(false),
@@ -83,7 +101,43 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
   return (
     <BaseDialog
       open={open}
-      title={t('settings.modals.misc.title')}
+      title={
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          {t('settings.modals.misc.title')}
+          <Button
+            variant="outlined"
+            size="small"
+            color="warning"
+            startIcon={<RestartAltRounded />}
+            onClick={() => {
+              setValues({
+                appLogLevel: defaultVerge?.app_log_level,
+                appLogMaxSize: defaultVerge?.app_log_max_size,
+                appLogMaxCount: defaultVerge?.app_log_max_count,
+                autoCloseConnection: defaultVerge?.auto_close_connection,
+                autoCheckUpdate: defaultVerge?.auto_check_update,
+                enableBuiltinEnhanced: defaultVerge?.enable_builtin_enhanced,
+                proxyLayoutColumn: defaultVerge?.proxy_layout_column,
+                enableAutoDelayDetection:
+                  defaultVerge?.enable_auto_delay_detection,
+                autoDelayDetectionIntervalMinutes:
+                  defaultVerge?.auto_delay_detection_interval_minutes,
+                defaultLatencyTest: defaultVerge?.default_latency_test,
+                autoLogClean: defaultVerge?.auto_log_clean,
+                defaultLatencyTimeout: defaultVerge?.default_latency_timeout,
+              })
+            }}
+          >
+            {t('shared.actions.resetToDefault')}
+          </Button>
+        </Box>
+      }
       contentSx={{ width: 450 }}
       okBtn={t('shared.actions.save')}
       cancelBtn={t('shared.actions.cancel')}
@@ -93,8 +147,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
     >
       <List>
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.appLogLevel')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.appLogLevel')}
+            modified={values.appLogLevel !== defaultVerge?.app_log_level}
           />
           <Select
             size="small"
@@ -116,8 +171,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.appLogMaxSize')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.appLogMaxSize')}
+            modified={values.appLogMaxSize !== defaultVerge?.app_log_max_size}
             sx={{ maxWidth: 'fit-content' }}
           />
           <TextField
@@ -148,8 +204,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.appLogMaxCount')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.appLogMaxCount')}
+            modified={values.appLogMaxCount !== defaultVerge?.app_log_max_count}
             sx={{ maxWidth: 'fit-content' }}
           />
           <TextField
@@ -180,8 +237,11 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.autoCloseConnections')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.autoCloseConnections')}
+            modified={
+              values.autoCloseConnection !== defaultVerge?.auto_close_connection
+            }
             sx={{ maxWidth: 'fit-content' }}
           />
           <TooltipIcon
@@ -199,8 +259,11 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.autoCheckUpdate')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.autoCheckUpdate')}
+            modified={
+              values.autoCheckUpdate !== defaultVerge?.auto_check_update
+            }
           />
           <Switch
             edge="end"
@@ -212,8 +275,12 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.enableBuiltinEnhanced')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.enableBuiltinEnhanced')}
+            modified={
+              values.enableBuiltinEnhanced !==
+              defaultVerge?.enable_builtin_enhanced
+            }
             sx={{ maxWidth: 'fit-content' }}
           />
           <TooltipIcon
@@ -231,8 +298,11 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.proxyLayoutColumns')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.proxyLayoutColumns')}
+            modified={
+              values.proxyLayoutColumn !== defaultVerge?.proxy_layout_column
+            }
           />
           <Select
             size="small"
@@ -257,8 +327,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.autoLogClean')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.autoLogClean')}
+            modified={values.autoLogClean !== defaultVerge?.auto_log_clean}
           />
           <Select
             size="small"
@@ -310,8 +381,12 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.autoDelayDetection')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.autoDelayDetection')}
+            modified={
+              values.enableAutoDelayDetection !==
+              defaultVerge?.enable_auto_delay_detection
+            }
             sx={{ maxWidth: 'fit-content' }}
           />
           <TooltipIcon
@@ -329,10 +404,12 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t(
-              'settings.modals.misc.fields.autoDelayDetectionInterval',
-            )}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.autoDelayDetectionInterval')}
+            modified={
+              values.autoDelayDetectionIntervalMinutes !==
+              defaultVerge?.auto_delay_detection_interval_minutes
+            }
             sx={{ maxWidth: 'fit-content' }}
           />
           <TextField
@@ -367,8 +444,11 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.defaultLatencyTest')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.defaultLatencyTest')}
+            modified={
+              values.defaultLatencyTest !== defaultVerge?.default_latency_test
+            }
             sx={{ maxWidth: 'fit-content' }}
           />
           <TooltipIcon
@@ -391,8 +471,12 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '5px 2px' }}>
-          <ListItemText
-            primary={t('settings.modals.misc.fields.defaultLatencyTimeout')}
+          <SettingListItemText
+            label={t('settings.modals.misc.fields.defaultLatencyTimeout')}
+            modified={
+              values.defaultLatencyTimeout !==
+              defaultVerge?.default_latency_timeout
+            }
           />
           <TextField
             autoComplete="new-password"

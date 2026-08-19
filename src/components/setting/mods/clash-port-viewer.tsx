@@ -1,10 +1,9 @@
-import { Shuffle } from '@mui/icons-material'
+import { RestartAltRounded, Shuffle } from '@mui/icons-material'
 import {
   CircularProgress,
   IconButton,
   List,
   ListItem,
-  ListItemText,
   Stack,
   TextField,
 } from '@mui/material'
@@ -14,10 +13,12 @@ import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, Switch } from '@/components/base'
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
-import { useVerge } from '@/hooks/use-verge'
+import { useDefaultVergeConfig, useVerge } from '@/hooks/use-verge'
 import { saveProxyPorts } from '@/services/cmds'
 import { showNotice } from '@/services/notice-service'
 import getSystem from '@/utils/get-system'
+
+import SettingListItemText from './setting-list-item-text-comp'
 
 const OS = getSystem()
 
@@ -32,6 +33,7 @@ const generateRandomPort = () =>
 export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
   const { t } = useTranslation()
   const { verge } = useVerge()
+  const defaultVerge = useDefaultVergeConfig()
   const displayedMixedPort = useDisplayedMixedPort()
   const [open, setOpen] = useState(false)
 
@@ -152,11 +154,31 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
     >
       <List sx={{ width: '100%' }}>
         <ListItem sx={{ padding: '4px 0', minHeight: 36 }}>
-          <ListItemText
-            primary={t('settings.modals.clashPort.fields.mixed')}
+          <SettingListItemText
+            label={t('settings.modals.clashPort.fields.mixed')}
+            modified={mixedPort !== defaultVerge?.verge_mixed_port}
             slotProps={{ primary: { sx: { fontSize: 12 } } }}
           />
           <div style={{ display: 'flex', alignItems: 'center' }}>
+            <IconButton
+              size="small"
+              onClick={() => setMixedPort(generateRandomPort())}
+              title={t('settings.modals.clashPort.actions.random')}
+              sx={{ mr: 0.5 }}
+            >
+              <Shuffle fontSize="small" />
+            </IconButton>
+            <IconButton
+              size="small"
+              onClick={() =>
+                defaultVerge?.verge_mixed_port &&
+                setMixedPort(defaultVerge.verge_mixed_port)
+              }
+              title={t('shared.actions.resetToDefault')}
+              sx={{ mr: 0.5 }}
+            >
+              <RestartAltRounded fontSize="small" />
+            </IconButton>
             <TextField
               size="small"
               sx={{ width: 80, mr: 0.5, fontSize: 12 }}
@@ -166,14 +188,6 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
               }
               slotProps={{ htmlInput: { style: { fontSize: 12 } } }}
             />
-            <IconButton
-              size="small"
-              onClick={() => setMixedPort(generateRandomPort())}
-              title={t('settings.modals.clashPort.actions.random')}
-              sx={{ mr: 0.5 }}
-            >
-              <Shuffle fontSize="small" />
-            </IconButton>
             <Switch
               size="small"
               checked={true}
@@ -184,11 +198,36 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '4px 0', minHeight: 36 }}>
-          <ListItemText
-            primary={t('settings.modals.clashPort.fields.socks')}
+          <SettingListItemText
+            label={t('settings.modals.clashPort.fields.socks')}
+            modified={
+              socksEnabled !== defaultVerge?.verge_socks_enabled ||
+              (socksEnabled && socksPort !== defaultVerge?.verge_socks_port)
+            }
             slotProps={{ primary: { sx: { fontSize: 12 } } }}
           />
           <div style={{ display: 'flex', alignItems: 'center' }}>
+            <IconButton
+              size="small"
+              onClick={() => setSocksPort(generateRandomPort())}
+              title={t('settings.modals.clashPort.actions.random')}
+              disabled={!socksEnabled}
+              sx={{ mr: 0.5 }}
+            >
+              <Shuffle fontSize="small" />
+            </IconButton>
+            <IconButton
+              size="small"
+              onClick={() =>
+                defaultVerge?.verge_socks_port &&
+                setSocksPort(defaultVerge.verge_socks_port)
+              }
+              title={t('shared.actions.resetToDefault')}
+              sx={{ mr: 0.5 }}
+              disabled={!socksEnabled}
+            >
+              <RestartAltRounded fontSize="small" />
+            </IconButton>
             <TextField
               size="small"
               sx={{ width: 80, mr: 0.5, fontSize: 12 }}
@@ -199,15 +238,6 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
               disabled={!socksEnabled}
               slotProps={{ htmlInput: { style: { fontSize: 12 } } }}
             />
-            <IconButton
-              size="small"
-              onClick={() => setSocksPort(generateRandomPort())}
-              title={t('settings.modals.clashPort.actions.random')}
-              disabled={!socksEnabled}
-              sx={{ mr: 0.5 }}
-            >
-              <Shuffle fontSize="small" />
-            </IconButton>
             <Switch
               size="small"
               checked={socksEnabled}
@@ -218,11 +248,35 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: '4px 0', minHeight: 36 }}>
-          <ListItemText
-            primary={t('settings.modals.clashPort.fields.http')}
+          <SettingListItemText
+            label={t('settings.modals.clashPort.fields.http')}
+            modified={
+              httpEnabled !== defaultVerge?.verge_http_enabled ||
+              (httpEnabled && httpPort !== defaultVerge?.verge_port)
+            }
             slotProps={{ primary: { sx: { fontSize: 12 } } }}
           />
           <div style={{ display: 'flex', alignItems: 'center' }}>
+            <IconButton
+              size="small"
+              onClick={() => setHttpPort(generateRandomPort())}
+              title={t('settings.modals.clashPort.actions.random')}
+              disabled={!httpEnabled}
+              sx={{ mr: 0.5 }}
+            >
+              <Shuffle fontSize="small" />
+            </IconButton>
+            <IconButton
+              size="small"
+              onClick={() =>
+                defaultVerge?.verge_port && setHttpPort(defaultVerge.verge_port)
+              }
+              title={t('shared.actions.resetToDefault')}
+              sx={{ mr: 0.5 }}
+              disabled={!httpEnabled}
+            >
+              <RestartAltRounded fontSize="small" />
+            </IconButton>
             <TextField
               size="small"
               sx={{ width: 80, mr: 0.5, fontSize: 12 }}
@@ -233,15 +287,6 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
               disabled={!httpEnabled}
               slotProps={{ htmlInput: { style: { fontSize: 12 } } }}
             />
-            <IconButton
-              size="small"
-              onClick={() => setHttpPort(generateRandomPort())}
-              title={t('settings.modals.clashPort.actions.random')}
-              disabled={!httpEnabled}
-              sx={{ mr: 0.5 }}
-            >
-              <Shuffle fontSize="small" />
-            </IconButton>
             <Switch
               size="small"
               checked={httpEnabled}
@@ -253,11 +298,36 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
 
         {OS !== 'windows' && (
           <ListItem sx={{ padding: '4px 0', minHeight: 36 }}>
-            <ListItemText
-              primary={t('settings.modals.clashPort.fields.redir')}
+            <SettingListItemText
+              label={t('settings.modals.clashPort.fields.redir')}
+              modified={
+                redirEnabled !== defaultVerge?.verge_redir_enabled ||
+                (redirEnabled && redirPort !== defaultVerge?.verge_redir_port)
+              }
               slotProps={{ primary: { sx: { fontSize: 12 } } }}
             />
             <div style={{ display: 'flex', alignItems: 'center' }}>
+              <IconButton
+                size="small"
+                onClick={() => setRedirPort(generateRandomPort())}
+                title={t('settings.modals.clashPort.actions.random')}
+                disabled={!redirEnabled}
+                sx={{ mr: 0.5 }}
+              >
+                <Shuffle fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                onClick={() =>
+                  defaultVerge?.verge_redir_port &&
+                  setRedirPort(defaultVerge.verge_redir_port)
+                }
+                title={t('shared.actions.resetToDefault')}
+                sx={{ mr: 0.5 }}
+                disabled={!redirEnabled}
+              >
+                <RestartAltRounded fontSize="small" />
+              </IconButton>
               <TextField
                 size="small"
                 sx={{ width: 80, mr: 0.5, fontSize: 12 }}
@@ -268,15 +338,6 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
                 disabled={!redirEnabled}
                 slotProps={{ htmlInput: { style: { fontSize: 12 } } }}
               />
-              <IconButton
-                size="small"
-                onClick={() => setRedirPort(generateRandomPort())}
-                title={t('settings.modals.clashPort.actions.random')}
-                disabled={!redirEnabled}
-                sx={{ mr: 0.5 }}
-              >
-                <Shuffle fontSize="small" />
-              </IconButton>
               <Switch
                 size="small"
                 checked={redirEnabled}
@@ -289,11 +350,37 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
 
         {OS === 'linux' && (
           <ListItem sx={{ padding: '4px 0', minHeight: 36 }}>
-            <ListItemText
-              primary={t('settings.modals.clashPort.fields.tproxy')}
+            <SettingListItemText
+              label={t('settings.modals.clashPort.fields.tproxy')}
+              modified={
+                tproxyEnabled !== defaultVerge?.verge_tproxy_enabled ||
+                (tproxyEnabled &&
+                  tproxyPort !== defaultVerge?.verge_tproxy_port)
+              }
               slotProps={{ primary: { sx: { fontSize: 12 } } }}
             />
             <div style={{ display: 'flex', alignItems: 'center' }}>
+              <IconButton
+                size="small"
+                onClick={() => setTproxyPort(generateRandomPort())}
+                title={t('settings.modals.clashPort.actions.random')}
+                disabled={!tproxyEnabled}
+                sx={{ mr: 0.5 }}
+              >
+                <Shuffle fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                onClick={() =>
+                  defaultVerge?.verge_tproxy_port &&
+                  setTproxyPort(defaultVerge.verge_tproxy_port)
+                }
+                title={t('shared.actions.resetToDefault')}
+                sx={{ mr: 0.5 }}
+                disabled={!tproxyEnabled}
+              >
+                <RestartAltRounded fontSize="small" />
+              </IconButton>
               <TextField
                 size="small"
                 sx={{ width: 80, mr: 0.5, fontSize: 12 }}
@@ -304,15 +391,6 @@ export const ClashPortViewer = forwardRef<ClashPortViewerRef>((_, ref) => {
                 disabled={!tproxyEnabled}
                 slotProps={{ htmlInput: { style: { fontSize: 12 } } }}
               />
-              <IconButton
-                size="small"
-                onClick={() => setTproxyPort(generateRandomPort())}
-                title={t('settings.modals.clashPort.actions.random')}
-                disabled={!tproxyEnabled}
-                sx={{ mr: 0.5 }}
-              >
-                <Shuffle fontSize="small" />
-              </IconButton>
               <Switch
                 size="small"
                 checked={tproxyEnabled}

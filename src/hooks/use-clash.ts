@@ -3,6 +3,7 @@ import i18n from 'i18next'
 import { getVersion } from 'tauri-plugin-mihomo-api'
 
 import {
+  getDefaultClashConfig,
   getClashInfo,
   getClashMode,
   getRuntimeConfig,
@@ -150,4 +151,13 @@ export const useClashInfo = () => {
     patchInfo,
     invalidateClashConfig,
   }
+}
+
+export const useDefaultClashConfig = () => {
+  const { data: defaultClashConfig } = useQuery({
+    queryKey: ['getDefaultClashConfig'],
+    queryFn: getDefaultClashConfig,
+  })
+
+  return defaultClashConfig
 }

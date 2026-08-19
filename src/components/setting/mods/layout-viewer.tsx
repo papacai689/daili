@@ -1,3 +1,4 @@
+import { RestartAltRounded } from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -19,13 +20,14 @@ import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef, Switch, TooltipIcon } from '@/components/base'
 import { DEFAULT_HOVER_DELAY } from '@/components/proxy/proxy-group-navigator'
-import { useVerge } from '@/hooks/use-verge'
+import { useDefaultVergeConfig, useVerge } from '@/hooks/use-verge'
 import { useWindowDecorations } from '@/hooks/use-window'
 import { copyIconFile, getAppDir } from '@/services/cmds'
 import { showNotice } from '@/services/notice-service'
 import getSystem from '@/utils/get-system'
 
 import { GuardState } from './guard-state'
+import SettingListItemText from './setting-list-item-text-comp'
 
 const OS = getSystem()
 
@@ -51,6 +53,7 @@ const getIcons = async (icon_dir: string, name: string) => {
 export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
   const { t } = useTranslation()
   const { verge, patchVerge, mutateVerge } = useVerge()
+  const defaultVerge = useDefaultVergeConfig()
 
   const [open, setOpen] = useState(false)
   const [commonIcon, setCommonIcon] = useState('')
@@ -112,7 +115,78 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
   return (
     <BaseDialog
       open={open}
-      title={t('settings.components.verge.layout.title')}
+      title={
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          {t('settings.components.verge.layout.title')}
+          <Button
+            variant="outlined"
+            size="small"
+            color="warning"
+            startIcon={<RestartAltRounded />}
+            onClick={() => {
+              mutateVerge((old) =>
+                old
+                  ? {
+                      ...old,
+                      traffic_graph: defaultVerge?.traffic_graph,
+                      enable_memory_usage: defaultVerge?.enable_memory_usage,
+                      enable_group_icon: defaultVerge?.enable_group_icon,
+                      pause_render_traffic_stats_on_blur:
+                        defaultVerge?.pause_render_traffic_stats_on_blur,
+                      notice_position: defaultVerge?.notice_position,
+                      enable_hover_jump_navigator:
+                        defaultVerge?.enable_hover_jump_navigator,
+                      hover_jump_navigator_delay:
+                        defaultVerge?.hover_jump_navigator_delay,
+                      menu_icon: defaultVerge?.menu_icon,
+                      collapse_navbar: defaultVerge?.collapse_navbar,
+                      tray_icon: defaultVerge?.tray_icon,
+                      enable_tray_speed: defaultVerge?.enable_tray_speed,
+                      tray_proxy_groups_display_mode:
+                        defaultVerge?.tray_proxy_groups_display_mode,
+                      tray_inline_outbound_modes:
+                        defaultVerge?.tray_inline_outbound_modes,
+                      common_tray_icon: defaultVerge?.common_tray_icon,
+                      sysproxy_tray_icon: defaultVerge?.sysproxy_tray_icon,
+                      tun_tray_icon: defaultVerge?.tun_tray_icon,
+                    }
+                  : old,
+              )
+              patchVerge({
+                traffic_graph: defaultVerge?.traffic_graph,
+                enable_memory_usage: defaultVerge?.enable_memory_usage,
+                enable_group_icon: defaultVerge?.enable_group_icon,
+                pause_render_traffic_stats_on_blur:
+                  defaultVerge?.pause_render_traffic_stats_on_blur,
+                notice_position: defaultVerge?.notice_position,
+                enable_hover_jump_navigator:
+                  defaultVerge?.enable_hover_jump_navigator,
+                hover_jump_navigator_delay:
+                  defaultVerge?.hover_jump_navigator_delay,
+                menu_icon: defaultVerge?.menu_icon,
+                collapse_navbar: defaultVerge?.collapse_navbar,
+                tray_icon: defaultVerge?.tray_icon,
+                enable_tray_speed: defaultVerge?.enable_tray_speed,
+                tray_proxy_groups_display_mode:
+                  defaultVerge?.tray_proxy_groups_display_mode,
+                tray_inline_outbound_modes:
+                  defaultVerge?.tray_inline_outbound_modes,
+                common_tray_icon: defaultVerge?.common_tray_icon,
+                sysproxy_tray_icon: defaultVerge?.sysproxy_tray_icon,
+                tun_tray_icon: defaultVerge?.tun_tray_icon,
+              })
+            }}
+          >
+            {t('shared.actions.resetToDefault')}
+          </Button>
+        </Box>
+      }
       contentSx={{ width: 450 }}
       disableOk
       cancelBtn={t('shared.actions.close')}
@@ -140,8 +214,9 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t('settings.components.verge.layout.fields.trafficGraph')}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.trafficGraph')}
+            modified={verge?.traffic_graph !== defaultVerge?.traffic_graph}
           />
           <GuardState
             value={verge?.traffic_graph ?? true}
@@ -156,8 +231,11 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t('settings.components.verge.layout.fields.memoryUsage')}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.memoryUsage')}
+            modified={
+              verge?.enable_memory_usage !== defaultVerge?.enable_memory_usage
+            }
           />
           <GuardState
             value={verge?.enable_memory_usage ?? true}
@@ -172,10 +250,11 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t(
-              'settings.components.verge.layout.fields.proxyGroupIcon',
-            )}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.proxyGroupIcon')}
+            modified={
+              verge?.enable_group_icon !== defaultVerge?.enable_group_icon
+            }
           />
           <GuardState
             value={verge?.enable_group_icon ?? true}
@@ -190,10 +269,14 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t(
+          <SettingListItemText
+            label={t(
               'settings.components.verge.layout.fields.pauseRenderTrafficStatsOnBlur',
             )}
+            modified={
+              verge?.pause_render_traffic_stats_on_blur !==
+              defaultVerge?.pause_render_traffic_stats_on_blur
+            }
           />
           <GuardState
             value={verge?.pause_render_traffic_stats_on_blur ?? true}
@@ -212,8 +295,9 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t('settings.components.verge.layout.fields.toastPosition')}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.toastPosition')}
+            modified={verge?.notice_position !== defaultVerge?.notice_position}
           />
           <GuardState
             value={verge?.notice_position ?? 'top-right'}
@@ -248,19 +332,19 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <span>
-                  {t('settings.components.verge.layout.fields.hoverNavigator')}
-                </span>
-                <TooltipIcon
-                  title={t(
-                    'settings.components.verge.layout.tooltips.hoverNavigator',
-                  )}
-                  sx={{ opacity: '0.7' }}
-                />
-              </Box>
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.hoverNavigator')}
+            modified={
+              verge?.enable_hover_jump_navigator !==
+              defaultVerge?.enable_hover_jump_navigator
+            }
+            extra={
+              <TooltipIcon
+                title={t(
+                  'settings.components.verge.layout.tooltips.hoverNavigator',
+                )}
+                sx={{ opacity: '0.7' }}
+              />
             }
           />
           <GuardState
@@ -276,21 +360,21 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <span>
-                  {t(
-                    'settings.components.verge.layout.fields.hoverNavigatorDelay',
-                  )}
-                </span>
-                <TooltipIcon
-                  title={t(
-                    'settings.components.verge.layout.tooltips.hoverNavigatorDelay',
-                  )}
-                  sx={{ opacity: '0.7' }}
-                />
-              </Box>
+          <SettingListItemText
+            label={t(
+              'settings.components.verge.layout.fields.hoverNavigatorDelay',
+            )}
+            modified={
+              verge?.hover_jump_navigator_delay !==
+              defaultVerge?.hover_jump_navigator_delay
+            }
+            extra={
+              <TooltipIcon
+                title={t(
+                  'settings.components.verge.layout.tooltips.hoverNavigatorDelay',
+                )}
+                sx={{ opacity: '0.7' }}
+              />
             }
           />
           <GuardState
@@ -335,8 +419,9 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t('settings.components.verge.layout.fields.navIcon')}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.navIcon')}
+            modified={verge?.menu_icon !== defaultVerge?.menu_icon}
           />
           <GuardState
             value={verge?.menu_icon ?? 'monochrome'}
@@ -360,10 +445,9 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t(
-              'settings.components.verge.layout.fields.collapseNavBar',
-            )}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.collapseNavBar')}
+            modified={verge?.collapse_navbar !== defaultVerge?.collapse_navbar}
           />
           <GuardState
             value={verge?.collapse_navbar ?? false}
@@ -379,8 +463,9 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
 
         {OS === 'macos' && (
           <Item>
-            <ListItemText
-              primary={t('settings.components.verge.layout.fields.trayIcon')}
+            <SettingListItemText
+              label={t('settings.components.verge.layout.fields.trayIcon')}
+              modified={verge?.tray_icon !== defaultVerge?.tray_icon}
             />
             <GuardState
               value={verge?.tray_icon ?? 'monochrome'}
@@ -407,10 +492,13 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         )}
         {OS === 'macos' && (
           <Item>
-            <ListItemText
-              primary={t(
+            <SettingListItemText
+              label={t(
                 'settings.components.verge.layout.fields.enableTraySpeed',
               )}
+              modified={
+                verge?.enable_tray_speed !== defaultVerge?.enable_tray_speed
+              }
             />
             <GuardState
               value={verge?.enable_tray_speed ?? false}
@@ -445,10 +533,14 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
           </Item>
         )} */}
         <Item>
-          <ListItemText
-            primary={t(
+          <SettingListItemText
+            label={t(
               'settings.components.verge.layout.fields.proxyGroupsDisplayMode',
             )}
+            modified={
+              verge?.tray_proxy_groups_display_mode !==
+              defaultVerge?.tray_proxy_groups_display_mode
+            }
           />
           <GuardState
             value={verge?.tray_proxy_groups_display_mode ?? 'default'}
@@ -481,10 +573,14 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
           </GuardState>
         </Item>
         <Item>
-          <ListItemText
-            primary={t(
+          <SettingListItemText
+            label={t(
               'settings.components.verge.layout.fields.showOutboundModesInline',
             )}
+            modified={
+              verge?.tray_inline_outbound_modes !==
+              defaultVerge?.tray_inline_outbound_modes
+            }
           />
           <GuardState
             value={verge?.tray_inline_outbound_modes ?? false}
@@ -499,10 +595,11 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t(
-              'settings.components.verge.layout.fields.commonTrayIcon',
-            )}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.commonTrayIcon')}
+            modified={
+              verge?.common_tray_icon !== defaultVerge?.common_tray_icon
+            }
           />
           <GuardState
             value={verge?.common_tray_icon}
@@ -552,10 +649,13 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t(
+          <SettingListItemText
+            label={t(
               'settings.components.verge.layout.fields.systemProxyTrayIcon',
             )}
+            modified={
+              verge?.sysproxy_tray_icon !== defaultVerge?.sysproxy_tray_icon
+            }
           />
           <GuardState
             value={verge?.sysproxy_tray_icon}
@@ -604,8 +704,9 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
         </Item>
 
         <Item>
-          <ListItemText
-            primary={t('settings.components.verge.layout.fields.tunTrayIcon')}
+          <SettingListItemText
+            label={t('settings.components.verge.layout.fields.tunTrayIcon')}
+            modified={verge?.tun_tray_icon !== defaultVerge?.tun_tray_icon}
           />
           <GuardState
             value={verge?.tun_tray_icon}

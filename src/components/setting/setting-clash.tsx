@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next'
 import { updateGeo, type LogLevel } from 'tauri-plugin-mihomo-api'
 
 import { DialogRef, Switch, TooltipIcon } from '@/components/base'
-import { useClash } from '@/hooks/use-clash'
+import { useClash, useDefaultClashConfig } from '@/hooks/use-clash'
 import { useClashLog } from '@/hooks/use-clash-log'
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
-import { useVerge } from '@/hooks/use-verge'
+import { useDefaultVergeConfig, useVerge } from '@/hooks/use-verge'
 import { invoke_uwp_tool } from '@/services/cmds'
 import { showNotice } from '@/services/notice-service'
 import getSystem from '@/utils/get-system'
@@ -39,6 +39,13 @@ const SettingClash = ({ onError }: Props) => {
   const { verge, patchVerge } = useVerge()
   const displayedMixedPort = useDisplayedMixedPort()
   const [, setClashLog] = useClashLog()
+  const {
+    ipv6: defaultIpv6,
+    'allow-lan': defaultAllowLan,
+    'log-level': defaultLogLevel,
+    'unified-delay': defaultUnifiedDelay,
+  } = useDefaultClashConfig() ?? {}
+  const defaultVerge = useDefaultVergeConfig()
 
   const {
     ipv6,
@@ -46,6 +53,18 @@ const SettingClash = ({ onError }: Props) => {
     'log-level': logLevel,
     'unified-delay': unifiedDelay,
   } = clash ?? {}
+
+  const {
+    verge_mixed_port,
+    verge_socks_port,
+    verge_socks_enabled,
+    verge_port: verge_http_port,
+    verge_http_enabled,
+    verge_redir_port,
+    verge_redir_enabled,
+    verge_tproxy_port,
+    verge_tproxy_enabled,
+  } = verge ?? {}
 
   // 独立跟踪DNS设置开关状态
   const [dnsSettingsEnabled, setDnsSettingsEnabled] = useState(() => {
@@ -113,6 +132,7 @@ const SettingClash = ({ onError }: Props) => {
             }}
           />
         }
+        modified={allowLan !== defaultAllowLan}
       >
         <GuardState
           value={allowLan ?? false}
@@ -134,6 +154,7 @@ const SettingClash = ({ onError }: Props) => {
             onClick={() => dnsRef.current?.open()}
           />
         }
+        modified={dnsSettingsEnabled !== defaultVerge?.enable_dns_settings}
       >
         <Switch
           edge="end"
@@ -142,7 +163,10 @@ const SettingClash = ({ onError }: Props) => {
         />
       </SettingItem>
 
-      <SettingItem label={t('settings.sections.clash.form.fields.ipv6')}>
+      <SettingItem
+        label={t('settings.sections.clash.form.fields.ipv6')}
+        modified={ipv6 !== defaultIpv6}
+      >
         <GuardState
           value={ipv6 ?? false}
           valueProps="checked"
@@ -163,6 +187,7 @@ const SettingClash = ({ onError }: Props) => {
             sx={{ opacity: '0.7' }}
           />
         }
+        modified={unifiedDelay !== defaultUnifiedDelay}
       >
         <GuardState
           value={unifiedDelay ?? false}
@@ -184,6 +209,7 @@ const SettingClash = ({ onError }: Props) => {
             sx={{ opacity: '0.7' }}
           />
         }
+        modified={logLevel !== defaultLogLevel}
       >
         <GuardState
           value={logLevel === 'warn' ? 'warning' : (logLevel ?? 'info')}
@@ -218,7 +244,24 @@ const SettingClash = ({ onError }: Props) => {
         </GuardState>
       </SettingItem>
 
-      <SettingItem label={t('settings.sections.clash.form.fields.portConfig')}>
+      <SettingItem
+        label={t('settings.sections.clash.form.fields.portConfig')}
+        modified={
+          verge_mixed_port !== defaultVerge?.verge_mixed_port ||
+          (verge_socks_enabled &&
+            verge_socks_port !== defaultVerge?.verge_socks_port) ||
+          verge_socks_enabled !== defaultVerge?.verge_socks_enabled ||
+          (verge_http_enabled &&
+            verge_http_port !== defaultVerge?.verge_port) ||
+          verge_http_enabled !== defaultVerge?.verge_http_enabled ||
+          (verge_redir_enabled &&
+            verge_redir_port !== defaultVerge?.verge_redir_port) ||
+          verge_redir_enabled !== defaultVerge?.verge_redir_enabled ||
+          (verge_tproxy_enabled &&
+            verge_tproxy_port !== defaultVerge?.verge_tproxy_port) ||
+          verge_tproxy_enabled !== defaultVerge?.verge_tproxy_enabled
+        }
+      >
         <TextField
           autoComplete="new-password"
           disabled={false}

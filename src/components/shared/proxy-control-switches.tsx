@@ -16,7 +16,7 @@ import { TunViewer } from '@/components/setting/mods/tun-viewer'
 import { useServiceUninstaller } from '@/hooks/use-service-uninstaller'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
 import { useSystemState } from '@/hooks/use-system-state'
-import { useVerge } from '@/hooks/use-verge'
+import { useDefaultVergeConfig, useVerge } from '@/hooks/use-verge'
 import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
 
@@ -37,11 +37,13 @@ interface SwitchRowProps {
   onToggle: (value: boolean) => Promise<boolean | void>
   onError?: (err: Error) => void
   highlight?: boolean
+  defaultActive?: boolean
 }
 
 /**
  * 抽取的子组件：统一的开关 UI
  * active = 真实状态OS/配置 乐观更新
+ * defaultActive = 默认配置
  */
 const SwitchRow = ({
   label,
@@ -53,6 +55,7 @@ const SwitchRow = ({
   onToggle,
   onError,
   highlight,
+  defaultActive,
 }: SwitchRowProps) => {
   const theme = useTheme()
   const [checked, setChecked] = useState(active)
@@ -107,6 +110,11 @@ const SwitchRow = ({
           sx={{ fontWeight: 500, fontSize: '15px' }}
         >
           {label}
+          <Box
+            sx={{ display: 'inline-block', minWidth: '10px', fontSize: '15px' }}
+          >
+            {defaultActive !== undefined && defaultActive !== active && '*'}
+          </Box>
         </Typography>
         <TooltipIcon
           title={infoTitle}
@@ -137,6 +145,7 @@ const ProxyControlSwitches = ({
   const { uninstallServiceAndStartSidecar } = useServiceUninstaller()
   const { indicator: systemProxyIndicator, toggleSystemProxy } =
     useSystemProxyState()
+  const defaultVerge = useDefaultVergeConfig()
   const { runState, isTunModeAvailable } = useSystemState()
   // Offer to uninstall only a service that is actually there and working.
   const isServiceInstallReady = runState.serviceUsable
@@ -181,6 +190,7 @@ const ProxyControlSwitches = ({
           onToggle={(value) => toggleSystemProxy(value)}
           onError={onError}
           highlight={systemProxyIndicator}
+          defaultActive={defaultVerge?.enable_system_proxy}
         />
       )}
 
@@ -193,6 +203,7 @@ const ProxyControlSwitches = ({
           onToggle={handleTunToggle}
           onError={onError}
           highlight={enable_tun_mode || false}
+          defaultActive={defaultVerge?.enable_tun_mode}
           extraIcons={
             <>
               {!isTunModeAvailable && (
